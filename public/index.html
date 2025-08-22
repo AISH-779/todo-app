@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Todo App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>📋 Todo App</h1>
+
+    <div class="controls">
+      <input type="text" id="taskInput" placeholder="Enter task..." />
+      <input type="date" id="dueDate" />
+      <select id="priority">
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+      </select>
+      <button onclick="addTask()">➕ Add</button>
+    </div>
+
+    <div class="filters">
+      <button onclick="filterTasks('all')">All</button>
+      <button onclick="filterTasks('done')">Completed</button>
+      <button onclick="filterTasks('pending')">Pending</button>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="🔍 Search..."
+        onkeyup="renderTasks()"
+      />
+      <button onclick="toggleTheme()">🌙/☀️</button>
+    </div>
+
+    <div id="taskList"></div>
+    <p id="stats"></p>
+
+    <script src="script.js"></script>
+  </body>
+</html>
