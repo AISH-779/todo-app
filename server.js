@@ -7,20 +7,22 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// ✅ Serve static frontend files
+// ✅ Serve static frontend files (from "public" folder)
 app.use(express.static(path.join(__dirname, "public")));
 
 // ✅ Connect to MongoDB Atlas
-mongoose.connect("mongodb+srv://todoUser:todoP1@cluster0.6lfmxcv.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
-  .then(() => console.log("✅ MongoDB Atlas Connected"))
-  .catch(err => console.error("❌ MongoDB Connection Error:", err));
+const mongoURI = process.env.MONGO_URI;
+mongoose
+  .connect(mongoURI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log("✅ MongoDB Connected"))
+  .catch(err => console.log("❌ MongoDB Connection Error:", err));
 
-// ✅ Define schema + model
+// ✅ Schema + Model
 const taskSchema = new mongoose.Schema({
   name: String,
+  done: { type: Boolean, default: false },
   dueDate: String,
-  priority: { type: String, default: "Medium" },
-  done: { type: Boolean, default: false }
+  priority: String
 });
 
 const Task = mongoose.model("Task", taskSchema);
@@ -32,20 +34,20 @@ app.get("/api/tasks", async (req, res) => {
 });
 
 app.post("/api/tasks", async (req, res) => {
-  const { name, dueDate, priority } = req.body;
-  const task = new Task({ name, dueDate, priority });
+  const task = new Task({
+    name: req.body.name,
+    dueDate: req.body.dueDate,
+    priority: req.body.priority
+  });
   await task.save();
   res.json(task);
 });
 
 app.put("/api/tasks/:id", async (req, res) => {
-  const { name, done, dueDate, priority } = req.body;
-  const task = await Task.findByIdAndUpdate(
-    req.params.id,
-    { name, done, dueDate, priority },
-    { new: true }
-  );
-  res.json(task);
+  const updatedTask = await Task.findByIdAndUpdate(req.params.id, req.body, {
+    new: true
+  });
+  res.json(updatedTask);
 });
 
 app.delete("/api/tasks/:id", async (req, res) => {
@@ -53,7 +55,12 @@ app.delete("/api/tasks/:id", async (req, res) => {
   res.json({ message: "Task deleted" });
 });
 
-// ✅ Start server
+// ✅ Catch-all route to serve index.html for frontend
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// ✅ Dynamic port for Render
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);

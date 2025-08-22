@@ -1,4 +1,8 @@
-const API = "http://localhost:3000/api/tasks";
+
+
+// ✅ Right (works both locally & on Render)
+const API = "/api/tasks";
+
 let allTasks = [];
 let currentFilter = "all";
 
